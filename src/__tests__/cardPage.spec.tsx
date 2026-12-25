@@ -1,5 +1,5 @@
 import { ChakraProvider, defaultSystem } from '@chakra-ui/react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CardPage } from '../components/CardPage'
@@ -18,6 +18,7 @@ function renderCardPage(path: string) {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/cards/:id" element={<CardPage />} />
+          <Route path="/" element={<h1>ホーム画面</h1>} />
         </Routes>
       </MemoryRouter>
     </ChakraProvider>,
@@ -29,15 +30,15 @@ describe('card route', () => {
     vi.clearAllMocks()
   })
 
-  it('loads the user selected by the URL and displays the card', async () => {
+  it('displays the profile, skills, social links, and returns home', async () => {
     mockedFetchBusinessCard.mockResolvedValue({
       user: User.fromRecord({
         user_id: 'sample-id',
         name: 'テスト太郎',
         description: '<p>こんにちは</p>',
-        github_id: null,
-        qiita_id: null,
-        x_id: null,
+        github_id: 'github-user',
+        qiita_id: 'qiita-user',
+        x_id: 'x-user',
       }),
       skills: ['React'],
     })
@@ -47,7 +48,23 @@ describe('card route', () => {
     expect(
       await screen.findByRole('heading', { name: 'テスト太郎' }),
     ).toBeVisible()
+    expect(screen.getByText('こんにちは')).toBeVisible()
+    expect(screen.getByText('React')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'GitHubプロフィール' })).toHaveAttribute(
+      'href',
+      'https://github.com/github-user',
+    )
+    expect(screen.getByRole('link', { name: 'Qiitaプロフィール' })).toHaveAttribute(
+      'href',
+      'https://qiita.com/qiita-user',
+    )
+    expect(screen.getByRole('link', { name: 'Xプロフィール' })).toHaveAttribute(
+      'href',
+      'https://x.com/x-user',
+    )
     expect(mockedFetchBusinessCard).toHaveBeenCalledWith('sample-id')
+    fireEvent.click(screen.getByRole('link', { name: 'ホームに戻る' }))
+    expect(await screen.findByRole('heading', { name: 'ホーム画面' })).toBeVisible()
   })
 
   it('shows a not-found message when the user does not exist', async () => {

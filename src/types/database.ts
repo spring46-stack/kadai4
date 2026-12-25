@@ -22,7 +22,20 @@ export type Database = {
       >
     }
     Views: Record<string, never>
-    Functions: Record<string, never>
+    Functions: {
+      register_business_card: {
+        Args: {
+          p_user_id: string
+          p_name: string
+          p_description: string
+          p_skill_id: number
+          p_github_id?: string | null
+          p_qiita_id?: string | null
+          p_x_id?: string | null
+        }
+        Returns: undefined
+      }
+    }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }

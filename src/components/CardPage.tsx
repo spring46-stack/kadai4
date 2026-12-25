@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import {
   Alert,
+  Button,
   Container,
   Spinner,
   Text,
   VStack,
 } from '@chakra-ui/react'
-import { useParams } from 'react-router-dom'
+import { Link as RouterLink, useParams } from 'react-router-dom'
 import { BusinessCard } from './BusinessCard'
 import {
   fetchBusinessCard,
@@ -65,6 +66,9 @@ export function CardPage() {
   return (
     <Container maxW="container.md" py={{ base: 8, md: 16 }}>
       <VStack align="stretch" gap={6}>
+        <Button asChild alignSelf="start" variant="outline">
+          <RouterLink to="/">ホームに戻る</RouterLink>
+        </Button>
         {displayState.status === 'loading' ? (
           <VStack py={20} gap={4} role="status" aria-label="名刺を読み込み中">
             <Spinner size="xl" color="teal.500" />

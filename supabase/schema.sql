@@ -37,6 +37,9 @@ create policy "Public can read user skills"
 
 grant select on public.users, public.skills, public.user_skill to anon, authenticated;
 
+revoke insert, update, delete on public.users, public.user_skill
+  from anon, authenticated;
+
 insert into public.users (user_id, name, description, github_id, qiita_id, x_id)
 values (
   'sample-id',
@@ -59,3 +62,69 @@ select 'sample-id', id
 from public.skills
 where name = 'React'
 on conflict (user_id, skill_id) do nothing;
+
+create or replace function public.register_business_card(
+  p_user_id text,
+  p_name text,
+  p_description text,
+  p_skill_id bigint,
+  p_github_id text default null,
+  p_qiita_id text default null,
+  p_x_id text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_github_id text := nullif(btrim(p_github_id), '');
+  v_qiita_id text := nullif(btrim(p_qiita_id), '');
+  v_x_id text := nullif(btrim(p_x_id), '');
+begin
+  if p_user_id is null or p_user_id !~ '^[A-Za-z]{1,32}$' then
+    raise exception 'IDは半角英字1〜32文字で入力してください。';
+  end if;
+
+  if p_name is null or btrim(p_name) = '' or length(p_name) > 100 then
+    raise exception '名前は1〜100文字で入力してください。';
+  end if;
+
+  if p_description is null or btrim(p_description) = ''
+     or length(p_description) > 5000 then
+    raise exception '自己紹介は1〜5000文字で入力してください。';
+  end if;
+
+  if p_skill_id is null or not exists (
+    select 1 from public.skills where id = p_skill_id
+  ) then
+    raise exception '選択した技術が見つかりません。';
+  end if;
+
+  if (v_github_id is not null and
+      (length(v_github_id) > 100 or v_github_id !~ '^[A-Za-z0-9_.-]+$'))
+     or (v_qiita_id is not null and
+      (length(v_qiita_id) > 100 or v_qiita_id !~ '^[A-Za-z0-9_.-]+$'))
+     or (v_x_id is not null and
+      (length(v_x_id) > 100 or v_x_id !~ '^[A-Za-z0-9_.-]+$')) then
+    raise exception 'SNS IDは英数字、ピリオド、ハイフン、アンダースコアで入力してください。';
+  end if;
+
+  insert into public.users (
+    user_id, name, description, github_id, qiita_id, x_id
+  ) values (
+    p_user_id, btrim(p_name), p_description, v_github_id, v_qiita_id, v_x_id
+  );
+
+  insert into public.user_skill (user_id, skill_id)
+  values (p_user_id, p_skill_id);
+end;
+$$;
+
+revoke all on function public.register_business_card(
+  text, text, text, bigint, text, text, text
+) from public;
+
+grant execute on function public.register_business_card(
+  text, text, text, bigint, text, text, text
+) to anon, authenticated;
