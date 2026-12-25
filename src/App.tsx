@@ -8,7 +8,6 @@ import {
   Heading,
   Input,
   Spinner,
-  Text,
   VStack,
 } from '@chakra-ui/react'
 import { useForm, type SubmitHandler } from 'react-hook-form'
@@ -71,13 +70,6 @@ function HomePage() {
             </Alert.Content>
           </Alert.Root>
         )}
-        <Text color="teal.600" fontWeight="bold" letterSpacing="0.12em">
-          DIGITAL BUSINESS CARD
-        </Text>
-        <Heading size="2xl">あなたのプロフィールを名刺に</Heading>
-        <Text color="gray.600">
-          URLからユーザーの紹介文やスキル、SNSアカウントを表示します。
-        </Text>
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <VStack align="stretch" gap={3}>
             <Field.Root required invalid={Boolean(errors.userId)}>
