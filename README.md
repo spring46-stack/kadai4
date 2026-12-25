@@ -133,7 +133,3 @@ NODE_OPTIONS='--loader=ts-node/esm' npx ts-node --esm ./batch/index.ts
 ```
 
 実際のSupabaseに接続して実行すると、締め切りより前の名刺データが削除されます。安全に動作を確かめる単体テストは `npm test` で実行します。
-
-## 振り返り記事
-
-Qiita / Zennなどに投稿するための振り返り記事の原稿は [`docs/mvp8-retrospective.md`](docs/mvp8-retrospective.md) にあります。投稿先やアカウントを確認してから公開してください。
