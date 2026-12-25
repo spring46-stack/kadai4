@@ -11,14 +11,21 @@ export type Database = {
   public: {
     Tables: {
       users: Table<
-        UserRecord,
+        UserRecord & { created_at: string },
         Omit<UserRecord, 'github_id' | 'qiita_id' | 'x_id'> &
-          Partial<Pick<UserRecord, 'github_id' | 'qiita_id' | 'x_id'>>
+          Partial<Pick<UserRecord, 'github_id' | 'qiita_id' | 'x_id'>> & {
+            created_at?: string
+          }
       >
       skills: Table<{ id: number; name: string }, { id?: number; name: string }>
       user_skill: Table<
-        { id: number; user_id: string; skill_id: number },
-        { id?: number; user_id: string; skill_id: number }
+        { id: number; user_id: string; skill_id: number; created_at: string },
+        {
+          id?: number
+          user_id: string
+          skill_id: number
+          created_at?: string
+        }
       >
     }
     Views: Record<string, never>
@@ -34,6 +41,13 @@ export type Database = {
           p_x_id?: string | null
         }
         Returns: undefined
+      }
+      cleanup_expired_business_cards: {
+        Args: { p_cutoff: string }
+        Returns: {
+          deleted_user_skill_count: number
+          deleted_user_count: number
+        }[]
       }
     }
     Enums: Record<string, never>
